@@ -47,6 +47,13 @@ const mountPreviewStream = (
           })
           element.appendChild(app.canvas)
 
+          // Nothing animates on its own here (no continuous simulation), so
+          // the shared ticker stays stopped by default; pixiHost resumes it
+          // only while the viewport is actively moving/zooming and stops it
+          // again once settled, per https://pixijs.com/8.x/guides/concepts/render-loop.
+          app.ticker.stop()
+          app.render()
+
           const viewport = new Viewport({
             screenWidth: Math.max(1, element.clientWidth),
             screenHeight: Math.max(1, element.clientHeight),

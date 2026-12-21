@@ -17,7 +17,7 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
     // Narrow devices keep the scrolling min-height page.
     [
       h.Class(
-        'flex min-h-dvh flex-col bg-slate-50 text-slate-900 md:h-dvh md:overflow-hidden',
+        'flex min-h-dvh flex-col bg-canvas font-mono text-ink md:h-dvh md:overflow-hidden',
       ),
     ],
     [

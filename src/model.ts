@@ -1,6 +1,8 @@
 import { Option, Schema } from 'effect'
 import { defineTaggedUnion } from 'foldkit/schema'
 
+import { CONVERTER_CONFIG } from './converter/config'
+import { computeFinishedDimensions, suggestFabric } from './converter/dimensions'
 import {
   EstimateBasis,
   FabricSuggestion,
@@ -61,6 +63,26 @@ export const summaryFromPattern = (pattern: Pattern): PatternSummary => ({
   key: pattern.key,
   usage: pattern.usage,
   palette: pattern.palette,
+})
+
+// `fabricCount` only affects the physical-size readout, not the stitches
+// themselves, so a count change re-derives these fields in place instead of
+// re-running the pipeline.
+export const withFabricCount = (
+  summary: PatternSummary,
+  fabricCount: number,
+): PatternSummary => ({
+  ...summary,
+  finishedDimensions: computeFinishedDimensions(
+    summary.stitchDimensions,
+    fabricCount,
+  ),
+  estimateBasis: { ...summary.estimateBasis, fabricCount },
+  suggestedFabric: suggestFabric(
+    summary.stitchDimensions,
+    fabricCount,
+    CONVERTER_CONFIG.fabric_margin_cm,
+  ),
 })
 
 export const PreviewStatus = defineTaggedUnion({

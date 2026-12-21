@@ -23,6 +23,7 @@ import {
   PreviewStatus,
   SourceState,
   projectFrom,
+  withFabricCount,
 } from './model'
 import {
   hexToColourOption,
@@ -239,11 +240,26 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         }),
       ),
 
-    ChangedFabricCount: ({ value }) =>
-      requestRerun(
-        model,
-        modifyFields(model, { fabricCount: () => clamp(value, 1, 60) }),
-      ),
+    ChangedFabricCount: ({ value }) => {
+      const fabricCount = clamp(value, 1, 60)
+      return {
+        model: modifyFields(model, {
+          fabricCount: () => fabricCount,
+          preview: preview =>
+            PreviewStatus.match(preview, {
+              AwaitingSource: () => preview,
+              Processing: () => preview,
+              Failed: () => preview,
+              Ready: ({ runId, summary, stitches }) =>
+                PreviewStatus.Ready({
+                  runId,
+                  summary: withFabricCount(summary, fabricCount),
+                  stitches,
+                }),
+            }),
+        }),
+      }
+    },
 
     UpdatedTitle: ({ value }) => ({
       model: modifyFields(model, { title: () => value }),

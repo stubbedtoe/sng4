@@ -110,6 +110,37 @@ export const createPreviewHandle = (
     notifyZoomChange()
   })
 
+  // The ticker (and with it, automatic rendering) stays stopped while idle;
+  // 'moved'/'zoomed' fire synchronously on any viewport change, including
+  // one-off programmatic ones (setSource, zoomBy, resize) as well as
+  // per-frame ones (drag, decelerate, smoothed wheel/pinch zoom), so this
+  // wakes the ticker for both. pixi-viewport's own 'moved-end'/'zoomed-end'
+  // only fire for changes that span multiple ticks (they're edge-triggered
+  // off its internal frame-to-frame diff), so a single synchronous change
+  // such as fitWorld() never gets a trailing end event; we instead watch
+  // the transform ourselves and stop one tick after it stops moving.
+  let lastTransform = { x: NaN, y: NaN, scaleX: NaN, scaleY: NaN }
+  const resumeTicker = () => {
+    if (!app.ticker.started) {
+      app.ticker.start()
+    }
+  }
+  const stopTickerOnceSettled = () => {
+    const { x, y, scale } = viewport
+    const unchanged =
+      x === lastTransform.x &&
+      y === lastTransform.y &&
+      scale.x === lastTransform.scaleX &&
+      scale.y === lastTransform.scaleY
+    lastTransform = { x, y, scaleX: scale.x, scaleY: scale.y }
+    if (unchanged) {
+      app.ticker.stop()
+    }
+  }
+  viewport.on('moved', resumeTicker)
+  viewport.on('zoomed', resumeTicker)
+  app.ticker.add(stopTickerOnceSettled)
+
   const setBaseTexture = (canvas: HTMLCanvasElement, nearest: boolean) => {
     const texture = Texture.from(canvas)
     if (nearest) {
@@ -184,9 +215,13 @@ export const createPreviewHandle = (
       0.0001,
     )
     // no content yet (world is still the 1x1 placeholder): nothing to
-    // rescale, and the placeholder fit scale would produce a bogus zoom
+    // rescale, and the placeholder fit scale would produce a bogus zoom.
+    // rescaleToPercent would otherwise wake the ticker via 'zoomed'/'moved';
+    // here there's just the resized background to redraw, once.
     if (lastContentId !== '') {
       rescaleToPercent(viewport.center)
+    } else {
+      app.render()
     }
     notifyZoomChange()
   })
@@ -245,6 +280,7 @@ export const createPreviewHandle = (
 
     destroy: () => {
       resizeObserver.disconnect()
+      app.ticker.remove(stopTickerOnceSettled)
       app.destroy(true)
     },
   }

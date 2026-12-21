@@ -6,6 +6,7 @@ import { Message } from '../message'
 import type { Model } from '../model'
 import { PreviewStatus, SourceState } from '../model'
 import { MountPreview } from '../rendering/pixi/mountPreview'
+import { buttonClass, panelClass } from './ui'
 
 export const filePickerView = (
   label: string,
@@ -15,9 +16,7 @@ export const filePickerView = (
   h.label(
     [
       h.Attribute('for', inputId),
-      h.Class(
-        'inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white cursor-pointer hover:bg-sky-700 transition-colors',
-      ),
+      h.Class(`${buttonClass('primary', 'md')} cursor-pointer`),
     ],
     [
       h.span([], [label]),
@@ -35,16 +34,16 @@ const noSourceView = (h: HtmlBuilder<Message>): Html =>
   h.div(
     [
       h.Class(
-        'absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-100 text-slate-600',
+        'absolute inset-0 flex flex-col items-center justify-center gap-4 bg-sunken text-ink',
       ),
     ],
     [
       h.p(
-        [h.Class('text-lg font-medium')],
+        [h.Class('font-display text-h2 text-ink')],
         ['Turn a photo into a cross-stitch pattern'],
       ),
       h.p(
-        [h.Class('text-sm')],
+        [h.Class('text-body text-muted')],
         ['Everything runs locally in your browser. Nothing is uploaded.'],
       ),
       filePickerView('Choose an image', 'atomsphere-image-input-empty', h),
@@ -55,21 +54,21 @@ const loadingSourceView = (h: HtmlBuilder<Message>): Html =>
   h.div(
     [
       h.Class(
-        'absolute inset-0 flex items-center justify-center bg-slate-100 text-slate-600',
+        'absolute inset-0 flex items-center justify-center bg-sunken text-muted',
       ),
     ],
-    [h.p([], ['Decoding image…'])],
+    [h.p([h.Class('text-body')], ['Decoding image…'])],
   )
 
 const failedSourceView = (reason: string, h: HtmlBuilder<Message>): Html =>
   h.div(
     [
       h.Class(
-        'absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-100',
+        'absolute inset-0 flex flex-col items-center justify-center gap-4 bg-sunken',
       ),
     ],
     [
-      h.p([h.Class('text-sm font-medium text-red-700')], [reason]),
+      h.p([h.Class('text-body text-danger')], [reason]),
       filePickerView('Try another image', 'atomsphere-image-input-failed', h),
     ],
   )
@@ -109,7 +108,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.div(
                     [
                       h.Class(
-                        'pointer-events-auto rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700 shadow',
+                        `${panelClass} pointer-events-auto border-danger px-3 py-2 text-caption text-danger`,
                       ),
                     ],
                     [reason],
@@ -118,7 +117,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.div(
                     [
                       h.Class(
-                        'rounded-md bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-white',
+                        `${panelClass} border-stroke bg-inverse px-3 py-1.5 text-caption text-ink-inverse`,
                       ),
                     ],
                     ['Rendering pattern…'],
@@ -131,7 +130,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                       h.div(
                         [
                           h.Class(
-                            'pointer-events-auto rounded-md bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 shadow',
+                            `${panelClass} pointer-events-auto border-warning px-3 py-2 text-caption text-ink`,
                           ),
                         ],
                         [`Latest change could not be applied: ${reason}`],
@@ -144,14 +143,12 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.div(
                     [
                       h.Class(
-                        'pointer-events-auto flex items-center gap-2 rounded-md bg-white/95 px-3 py-2 text-xs font-medium text-slate-800 shadow',
+                        `${panelClass} pointer-events-auto flex items-center gap-2 border-stroke px-3 py-2 text-caption text-ink`,
                       ),
                     ],
                     [
                       h.span([
-                        h.Class(
-                          'inline-block h-4 w-4 rounded border border-slate-300',
-                        ),
+                        h.Class('inline-block size-4 border-2 border-stroke'),
                         h.Style({ backgroundColor: selection.hex }),
                       ]),
                       h.span(
@@ -173,7 +170,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.OnClick(Message.ClickedZoomOut()),
                   h.AriaLabel('Zoom out'),
                   h.Class(
-                    'pointer-events-auto rounded-md bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow hover:bg-white',
+                    `${buttonClass('outline', 'icon')} pointer-events-auto`,
                   ),
                 ],
                 ['−'],
@@ -181,7 +178,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
               h.span(
                 [
                   h.Class(
-                    'pointer-events-auto rounded-md bg-white/95 px-2 py-1.5 text-xs font-semibold tabular-nums text-slate-700 shadow',
+                    `${panelClass} pointer-events-auto flex h-9 w-16 items-center justify-center border-stroke font-display text-pixel tabular-nums text-ink`,
                   ),
                 ],
                 [`${model.previewZoom}%`],
@@ -191,7 +188,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.OnClick(Message.ClickedZoomIn()),
                   h.AriaLabel('Zoom in'),
                   h.Class(
-                    'pointer-events-auto rounded-md bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow hover:bg-white',
+                    `${buttonClass('outline', 'icon')} pointer-events-auto`,
                   ),
                 ],
                 ['+'],
@@ -201,7 +198,7 @@ const previewOverlayView = (model: Model, h: HtmlBuilder<Message>): Html =>
                   h.OnClick(Message.ClickedFitPreview()),
                   h.AriaLabel('Zoom to fit'),
                   h.Class(
-                    'pointer-events-auto rounded-md bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow hover:bg-white',
+                    `${buttonClass('outline', 'sm')} pointer-events-auto`,
                   ),
                 ],
                 ['Fit'],
@@ -217,7 +214,7 @@ export const previewView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.div(
     [
       h.Class(
-        'relative h-[55vh] min-h-72 border-b border-slate-200 bg-slate-100 md:h-auto md:min-h-0 md:flex-1 md:border-b-0',
+        'relative h-[55vh] min-h-72 border-b-2 border-stroke bg-sunken md:h-auto md:min-h-0 md:flex-1 md:border-b-0',
       ),
     ],
     [

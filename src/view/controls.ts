@@ -7,15 +7,15 @@ import type { Palette } from '../converter/model'
 import { Message } from '../message'
 import type { Model } from '../model'
 import { colourToHexString } from '../palette'
+import {
+  buttonClass,
+  fieldLabelView,
+  inputClass,
+  sectionHeaderView,
+  selectableButtonClass,
+} from './ui'
 
 const sectionClass = 'flex flex-col gap-3'
-const headingClass =
-  'text-xs font-semibold uppercase tracking-wide text-slate-500'
-
-const buttonBaseClass =
-  'rounded-lg px-3 py-2 text-sm font-medium transition-colors'
-const activeClass = 'bg-sky-600 text-white shadow-sm'
-const inactiveClass = 'bg-slate-200/70 text-slate-700 hover:bg-slate-200'
 
 // Each sidebar section is memoized with createLazy: a section only rebuilds
 // when one of its own dependencies changes by value/reference, so messages
@@ -34,7 +34,7 @@ const paletteSectionView = (
   h.section(
     [h.Class(sectionClass)],
     [
-      h.h2([h.Class(headingClass)], ['Palette']),
+      sectionHeaderView(h, 'Palette'),
 
       h.div(
         [h.Class('grid grid-cols-2 gap-2')],
@@ -43,7 +43,7 @@ const paletteSectionView = (
             [
               h.OnClick(Message.ChangedPaletteMode({ mode: 'from-image' })),
               h.Class(
-                `${buttonBaseClass} ${paletteMode === 'from-image' ? activeClass : inactiveClass}`,
+                `${selectableButtonClass(paletteMode === 'from-image', 'sm')} w-full`,
               ),
             ],
             ['From image'],
@@ -52,7 +52,7 @@ const paletteSectionView = (
             [
               h.OnClick(Message.ChangedPaletteMode({ mode: 'custom' })),
               h.Class(
-                `${buttonBaseClass} ${paletteMode === 'custom' ? activeClass : inactiveClass}`,
+                `${selectableButtonClass(paletteMode === 'custom', 'sm')} w-full`,
               ),
             ],
             ['Custom'],
@@ -69,7 +69,7 @@ const paletteSectionView = (
                   [
                     h.OnClick(Message.ChangedColourCount({ value: count })),
                     h.Class(
-                      `${buttonBaseClass} px-2 py-1.5 text-xs ${colourCount === count ? activeClass : inactiveClass}`,
+                      selectableButtonClass(colourCount === count, 'chip'),
                     ),
                   ],
                   [String(count)],
@@ -88,7 +88,7 @@ const paletteSectionView = (
                 h.div(
                   [
                     h.Class(
-                      'flex aspect-square items-center justify-center rounded text-[10px] font-semibold text-white/90',
+                      'flex aspect-square items-center justify-center border-2 border-stroke text-[10px] font-semibold text-white/90',
                     ),
                     h.Style({
                       backgroundColor: colourToHexString(entry.colour),
@@ -117,7 +117,7 @@ const customPaletteEditorView = (
     [
       Option.match(maybeCustomPalette, {
         onNone: () =>
-          h.p([h.Class('text-xs text-slate-500')], ['No custom colours yet.']),
+          h.p([h.Class('text-caption text-muted')], ['No custom colours yet.']),
         onSome: palette =>
           h.ul(
             [h.Class('flex flex-col gap-1.5')],
@@ -131,7 +131,7 @@ const customPaletteEditorView = (
                       h.Attribute('aria-label', `Edit colour ${index + 1}`),
                       h.Value(colourToHexString(entry.colour)),
                       h.Class(
-                        'h-8 w-9 cursor-pointer rounded border border-slate-300 bg-white p-0.5',
+                        'size-9 shrink-0 cursor-pointer border-2 border-stroke bg-panel p-0.5',
                       ),
                       h.OnInput(value =>
                         Message.EditedCustomColour({ index, hex: value }),
@@ -140,7 +140,7 @@ const customPaletteEditorView = (
                     h.span(
                       [
                         h.Class(
-                          'min-w-0 flex-1 truncate text-xs text-slate-600',
+                          'min-w-0 flex-1 truncate text-caption text-muted',
                         ),
                       ],
                       [`${entry.name} · ${entry.number}`],
@@ -152,9 +152,7 @@ const customPaletteEditorView = (
                         ),
                         h.AriaLabel(`Move colour ${index + 1} up`),
                         h.Disabled(index === 0),
-                        h.Class(
-                          'rounded bg-slate-200/70 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-40',
-                        ),
+                        h.Class(buttonClass('outline', 'icon')),
                       ],
                       ['↑'],
                     ),
@@ -165,9 +163,7 @@ const customPaletteEditorView = (
                         ),
                         h.AriaLabel(`Move colour ${index + 1} down`),
                         h.Disabled(index === palette.entries.length - 1),
-                        h.Class(
-                          'rounded bg-slate-200/70 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-40',
-                        ),
+                        h.Class(buttonClass('outline', 'icon')),
                       ],
                       ['↓'],
                     ),
@@ -175,9 +171,7 @@ const customPaletteEditorView = (
                       [
                         h.OnClick(Message.RemovedCustomColour({ index })),
                         h.AriaLabel(`Remove colour ${index + 1}`),
-                        h.Class(
-                          'rounded bg-red-50 px-2 py-1 text-xs text-red-600 hover:bg-red-100',
-                        ),
+                        h.Class(buttonClass('danger', 'icon')),
                       ],
                       ['×'],
                     ),
@@ -195,7 +189,7 @@ const customPaletteEditorView = (
             h.Attribute('aria-label', 'New colour'),
             h.Value(customColourDraft),
             h.Class(
-              'h-8 w-9 cursor-pointer rounded border border-slate-300 bg-white p-0.5',
+              'size-9 shrink-0 cursor-pointer border-2 border-stroke bg-panel p-0.5',
             ),
             h.OnInput(value => Message.UpdatedColourDraft({ value })),
           ]),
@@ -203,9 +197,7 @@ const customPaletteEditorView = (
             [
               h.OnClick(Message.AddedCustomColour({ hex: customColourDraft })),
               h.Disabled(isAtColourCap),
-              h.Class(
-                `${buttonBaseClass} bg-slate-800 text-white hover:bg-slate-700 disabled:opacity-40`,
-              ),
+              h.Class(`${buttonClass('dark', 'sm')} flex-1`),
             ],
             ['Add colour'],
           ),
@@ -222,7 +214,7 @@ const ditheringSectionView = (
   h.section(
     [h.Class(sectionClass)],
     [
-      h.h2([h.Class(headingClass)], ['Dithering']),
+      sectionHeaderView(h, 'Dithering'),
       h.div(
         [h.Class('grid grid-cols-2 gap-2')],
         [
@@ -230,7 +222,7 @@ const ditheringSectionView = (
             [
               h.OnClick(Message.ChangedDithering({ algorithm: 'None' })),
               h.Class(
-                `${buttonBaseClass} ${dithering === 'None' ? activeClass : inactiveClass}`,
+                `${selectableButtonClass(dithering === 'None', 'sm')} w-full`,
               ),
             ],
             ['None'],
@@ -241,7 +233,7 @@ const ditheringSectionView = (
                 Message.ChangedDithering({ algorithm: 'FloydSteinberg' }),
               ),
               h.Class(
-                `${buttonBaseClass} ${dithering === 'FloydSteinberg' ? activeClass : inactiveClass}`,
+                `${selectableButtonClass(dithering === 'FloydSteinberg', 'sm')} w-full`,
               ),
             ],
             ['Floyd-Steinberg'],
@@ -260,20 +252,20 @@ const patternSectionView = (
   h.section(
     [h.Class(sectionClass)],
     [
-      h.h2([h.Class(headingClass)], ['Pattern']),
+      sectionHeaderView(h, 'Pattern'),
 
       h.div(
-        [h.Class('flex items-center gap-2')],
+        [h.Class('flex flex-col gap-1.5')],
         [
-          h.span([h.Class('w-20 text-xs text-slate-600')], ['Fit']),
+          fieldLabelView(h, 'Fit'),
           h.div(
-            [h.Class('grid flex-1 grid-cols-2 gap-2')],
+            [h.Class('grid grid-cols-2 gap-2')],
             [
               h.button(
                 [
                   h.OnClick(Message.ChangedTargetSide({ side: 'width' })),
                   h.Class(
-                    `${buttonBaseClass} px-2 py-1.5 text-xs ${targetSide === 'width' ? activeClass : inactiveClass}`,
+                    selectableButtonClass(targetSide === 'width', 'chip'),
                   ),
                 ],
                 ['By width'],
@@ -282,7 +274,7 @@ const patternSectionView = (
                 [
                   h.OnClick(Message.ChangedTargetSide({ side: 'height' })),
                   h.Class(
-                    `${buttonBaseClass} px-2 py-1.5 text-xs ${targetSide === 'height' ? activeClass : inactiveClass}`,
+                    selectableButtonClass(targetSide === 'height', 'chip'),
                   ),
                 ],
                 ['By height'],
@@ -293,18 +285,16 @@ const patternSectionView = (
       ),
 
       h.label(
-        [h.Class('flex items-center gap-2')],
+        [h.Class('flex flex-col gap-1.5')],
         [
-          h.span([h.Class('w-20 text-xs text-slate-600')], ['Stitches']),
+          fieldLabelView(h, 'Stitches'),
           h.input([
             h.Attribute('type', 'number'),
             h.Min('1'),
             h.Max('500'),
             h.Step('1'),
             h.Value(String(targetStitches)),
-            h.Class(
-              'w-24 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm',
-            ),
+            h.Class(inputClass()),
             h.OnChange(value =>
               Message.ChangedTargetStitches({
                 value: Number.parseInt(value, 10) || 0,
@@ -315,18 +305,18 @@ const patternSectionView = (
       ),
 
       h.div(
-        [h.Class('flex items-center gap-2')],
+        [h.Class('flex flex-col gap-1.5')],
         [
-          h.span([h.Class('w-20 text-xs text-slate-600')], ['Fabric']),
+          fieldLabelView(h, 'Fabric'),
           h.div(
-            [h.Class('flex flex-wrap gap-1.5')],
+            [h.Class('grid grid-cols-4 gap-1.5')],
             [
               ...FABRIC_COUNT_CHOICES.map(count =>
                 h.button(
                   [
                     h.OnClick(Message.ChangedFabricCount({ value: count })),
                     h.Class(
-                      `rounded px-2 py-1 text-xs font-medium ${fabricCount === count ? activeClass : inactiveClass}`,
+                      selectableButtonClass(fabricCount === count, 'chip'),
                     ),
                   ],
                   [`${count}-ct`],
@@ -340,7 +330,7 @@ const patternSectionView = (
       h.button(
         [
           h.OnClick(Message.ClickedGenerate()),
-          h.Class(`${buttonBaseClass} bg-sky-600 text-white hover:bg-sky-700`),
+          h.Class(`${buttonClass('primary', 'md')} w-full`),
         ],
         ['Generate pattern'],
       ),
@@ -356,18 +346,18 @@ const infoSectionView = (
   }
   const { summary } = preview
   return h.section(
-    [h.Class(`${sectionClass} rounded-lg bg-slate-100 p-3`)],
+    [h.Class(`${sectionClass} border-2 border-stroke bg-sunken p-3`)],
     [
-      h.h2([h.Class(headingClass)], ['Result']),
+      sectionHeaderView(h, 'Result'),
       h.dl(
-        [h.Class('flex flex-col gap-1 text-xs text-slate-700')],
+        [h.Class('flex flex-col gap-1')],
         [
           h.div(
             [h.Class('flex justify-between')],
             [
-              h.dt([], ['Grid']),
+              h.dt([h.Class('text-caption text-muted')], ['Grid']),
               h.dd(
-                [],
+                [h.Class('text-caption text-ink')],
                 [
                   `${summary.stitchDimensions.width} × ${summary.stitchDimensions.height} stitches`,
                 ],
@@ -377,9 +367,9 @@ const infoSectionView = (
           h.div(
             [h.Class('flex justify-between')],
             [
-              h.dt([], ['Finished']),
+              h.dt([h.Class('text-caption text-muted')], ['Finished']),
               h.dd(
-                [],
+                [h.Class('text-caption text-ink')],
                 [
                   `${summary.finishedDimensions.widthIn.toFixed(1)} × ${summary.finishedDimensions.heightIn.toFixed(1)} in`,
                 ],
@@ -389,16 +379,19 @@ const infoSectionView = (
           h.div(
             [h.Class('flex justify-between')],
             [
-              h.dt([], ['Colours']),
-              h.dd([], [String(summary.palette.entries.length)]),
+              h.dt([h.Class('text-caption text-muted')], ['Colours']),
+              h.dd(
+                [h.Class('text-caption text-ink')],
+                [String(summary.palette.entries.length)],
+              ),
             ],
           ),
           h.div(
             [h.Class('flex justify-between')],
             [
-              h.dt([], ['Total stitches']),
+              h.dt([h.Class('text-caption text-muted')], ['Total stitches']),
               h.dd(
-                [],
+                [h.Class('text-caption text-ink')],
                 [
                   String(
                     summary.stitchDimensions.width *
@@ -423,28 +416,24 @@ const pdfSectionView = (
   h.section(
     [h.Class(sectionClass)],
     [
-      h.h2([h.Class(headingClass)], ['Printable PDF']),
+      sectionHeaderView(h, 'Printable PDF'),
       h.input([
         h.Attribute('type', 'text'),
         h.Placeholder('Pattern title'),
         h.Value(title),
-        h.Class(
-          'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm',
-        ),
+        h.Class(inputClass()),
         h.OnInput(value => Message.UpdatedTitle({ value })),
       ]),
       h.button(
         [
           h.OnClick(Message.ClickedExportPdf()),
           h.Disabled(!canExport),
-          h.Class(
-            `${buttonBaseClass} bg-slate-800 text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40`,
-          ),
+          h.Class(`${buttonClass('dark', 'md')} w-full`),
         ],
         [pdf._tag === 'Working' ? 'Generating PDF…' : 'Download PDF'],
       ),
       pdf._tag === 'Failed'
-        ? h.p([h.Class('text-xs font-medium text-red-700')], [pdf.reason])
+        ? h.p([h.Class('text-caption text-danger')], [pdf.reason])
         : h.empty,
     ],
   )
@@ -459,7 +448,7 @@ export const sidebarView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.aside(
     [
       h.Class(
-        'flex w-full flex-col gap-6 overflow-y-auto border-t border-slate-200 bg-white p-4 md:w-80 md:border-l md:border-t-0',
+        'flex w-full flex-col gap-6 overflow-y-auto border-t-2 border-stroke bg-panel p-4 md:w-80 md:border-t-0 md:border-l-2',
       ),
     ],
     [
